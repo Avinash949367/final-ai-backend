@@ -48,15 +48,31 @@ class AIModel:
         # Set up logging first
         logging.basicConfig(level=logging.INFO)
         self.logger = logging.getLogger(__name__)
+
+        # More robust NLTK setup for hosted environments
         try:
+            # Try to download NLTK data
             nltk.download('punkt', quiet=True)
-        except Exception as e:
-            self.logger.warning(f"NLTK punkt download failed (may already exist): {e}")
-        try:
             nltk.download('stopwords', quiet=True)
+            self.stop_words = set(stopwords.words('english'))
+            self.logger.info("NLTK data loaded successfully")
         except Exception as e:
-            self.logger.warning(f"NLTK stopwords download failed (may already exist): {e}")
-        self.stop_words = set(stopwords.words('english'))
+            self.logger.warning(f"NLTK download failed, using fallback: {e}")
+            # Fallback: use basic stopwords or empty set
+            try:
+                self.stop_words = set(stopwords.words('english'))
+            except:
+                # Ultimate fallback: common English stopwords
+                self.stop_words = {'i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', 'your', 'yours',
+                                 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', 'her', 'hers',
+                                 'herself', 'it', 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves',
+                                 'what', 'which', 'who', 'whom', 'this', 'that', 'these', 'those', 'am', 'is', 'are',
+                                 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does',
+                                 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until',
+                                 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into',
+                                 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down',
+                                 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once'}
+                self.logger.info("Using fallback stopwords")
         self.sessions: Dict[str, SessionContext] = {}  # session_id -> SessionContext
 
         # Human-like behavior settings

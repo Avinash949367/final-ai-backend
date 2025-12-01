@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from ai_handler import AIHandler
 import logging
@@ -7,6 +8,17 @@ import logging
 logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="Park-Pro AI Service", version="1.0.0")
+
+# Global exception handler to prevent HTML error pages
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logging.error(f"Global exception: {str(exc)}")
+    import traceback
+    logging.error(f"Global traceback: {traceback.format_exc()}")
+    return JSONResponse(
+        status_code=500,
+        content={"response": "Sorry, I couldn't process that.", "action": None, "screen": None, "params": {}, "entities": {}}
+    )
 
 # CORS middleware
 app.add_middleware(
